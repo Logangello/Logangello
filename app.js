@@ -175,7 +175,7 @@ function draw() {
     if (v) { v.g.strokeStyle = '#2a0a12'; v.g.lineWidth = 2; v.g.strokeRect(v.x(view) + 1, 1, v.x(view + span()) - v.x(view) - 2, v.h - 2); }
   }
   const v = bars($('wave'), view, view + span(), 6);
-  if (v && playing) { v.g.fillStyle = '#2a0a12'; v.g.fillRect(v.x(sel.s + (ctx.currentTime - playing.at)) - 1, 0, 3, v.h); }
+  if (v && playing) { v.g.fillStyle = '#2a0a12'; v.g.fillRect(v.x(sel.s + (player.currentTime)) - 1, 0, 3, v.h); }
   const pc = t => (t - view) / span() * 100;
   for (const [id, t] of [['hs', sel.s], ['he', sel.e]]) {
     const h = $(id); h.style.left = pc(t) + '%'; h.hidden = pc(t) < -0.01 || pc(t) > 100.01;
@@ -235,29 +235,41 @@ function render() {
   return chans;
 }
 
-let ctx = null, playing = null;
+// A media element, not Web Audio: an iPhone's silent switch mutes Web Audio.
+const player = new Audio();
+let playing = null;
 function stop() {
   if (!playing) return;
   const p = playing; playing = null;
-  p.node.onended = null; p.node.stop(); cancelAnimationFrame(p.raf);
+  player.pause(); cancelAnimationFrame(p.raf); URL.revokeObjectURL(p.url);
   $('play').textContent = 'Play'; draw();
 }
-$('play').addEventListener('click', async () => {
+function wav(chans) {
+  const c = chans.length, n = chans[0].length, v = new DataView(new ArrayBuffer(44 + n * c * 2));
+  const text = (at, t) => { for (let i = 0; i < 4; i++) v.setUint8(at + i, t.charCodeAt(i)); };
+  text(0, 'RIFF'); v.setUint32(4, 36 + n * c * 2, true); text(8, 'WAVE'); text(12, 'fmt ');
+  v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, c, true);
+  v.setUint32(24, RATE, true); v.setUint32(28, RATE * c * 2, true); v.setUint16(32, c * 2, true); v.setUint16(34, 16, true);
+  text(36, 'data'); v.setUint32(40, n * c * 2, true);
+  for (let i = 0, at = 44; i < n; i++) for (const d of chans) { v.setInt16(at, clamp(d[i], -1, 1) * 32767, true); at += 2; }
+  return new Blob([v], { type: 'audio/wav' });
+}
+player.addEventListener('ended', stop);
+$('play').addEventListener('click', () => {
   if (playing) return stop();
   if (!buf) return;
-  // Without this an iPhone on silent plays nothing.
   try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch {}
-  ctx ??= new AudioContext();
-  const id = job;
-  try { await ctx.resume(); } catch {}
-  if (playing || id !== job) return;
-  const chans = render(), b = ctx.createBuffer(chans.length, chans[0].length, RATE);
-  chans.forEach((d, i) => b.copyToChannel(d, i));
-  const node = ctx.createBufferSource(); node.buffer = b; node.connect(ctx.destination); node.start();
-  playing = { node, at: ctx.currentTime };
-  node.onended = stop;
+  const me = playing = { url: URL.createObjectURL(wav(render())) };
+  player.src = me.url;
+  $('msg').textContent = '';
   $('play').textContent = 'Stop';
-  const tick = () => { if (playing) { draw(); playing.raf = requestAnimationFrame(tick); } };
+  // Must run inside the tap itself, or iOS blocks it.
+  player.play().catch(e => {
+    if (playing !== me) return;
+    console.error(e); stop();
+    $('len').textContent = "Your phone blocked the sound. Tap Play again.";
+  });
+  const tick = () => { if (playing === me) { draw(); me.raf = requestAnimationFrame(tick); } };
   tick();
 });
 

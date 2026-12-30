@@ -1,5 +1,5 @@
 // Network first, so updates arrive; the saved copy is used when offline.
-const NAME = 'ringtone-v1';
+const NAME = 'ringtone-v2';
 const FILES = ['./', 'index.html', 'style.css', 'app.js', 'icon.png', 'manifest.webmanifest', 'vendor/lamejs.iife.js', 'vendor/mediabunny.min.mjs'];
 self.addEventListener('install', e => e.waitUntil(caches.open(NAME).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
