@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Ringtone maker</title>
+<meta name="claude:search" content="A phone tool that turns a screen recording or video into a ringtone. Pick a video, drag the handles on a coral waveform to choose up to 29 seconds, add fades, listen, and save an MP3. Also known as a video to ringtone converter, audio extractor or ringtone cutter.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ringtones">
+<meta name="theme-color" content="#ff6a4d">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<header class="band">
+  <h1>Turn a video into your ringtone</h1>
+  <label class="btn" id="pickBtn" for="file">Choose a video</label>
+  <input type="file" id="file" accept="video/*,audio/*">
+  <p id="status" role="status">Showing a sample tune until you choose a video or screen recording.</p>
+</header>
+<main>
+  <section class="band stage" aria-label="Trim">
+    <label id="partRow" hidden>Part of the video <select id="part"></select></label>
+    <canvas id="over" hidden aria-hidden="true"></canvas>
+    <div id="wrap">
+      <canvas id="wave" aria-hidden="true"></canvas>
+      <div class="h" id="hs" role="slider" tabindex="0" aria-label="Ringtone start"></div>
+      <div class="h" id="he" role="slider" tabindex="0" aria-label="Ringtone end"></div>
+    </div>
+    <div class="times">
+      <div><span>Start</span><button data-n="s-" aria-label="Start earlier">−</button><b id="ts"></b><button data-n="s+" aria-label="Start later">+</button></div>
+      <div><span>End</span><button data-n="e-" aria-label="End earlier">−</button><b id="te"></b><button data-n="e+" aria-label="End later">+</button></div>
+    </div>
+    <div class="play"><button id="play" class="btn">Play</button><p id="len"></p></div>
+  </section>
+  <section class="band opts">
+    <label class="name">Name <input id="name" maxlength="60" autocomplete="off" value="Sample tune"></label>
+    <div class="checks">
+      <label><input type="checkbox" id="fin"> Fade in</label>
+      <label><input type="checkbox" id="fout" checked> Fade out</label>
+      <label><input type="checkbox" id="loud" checked> Boost quiet sound</label>
+    </div>
+    <button id="save" class="btn big">Save ringtone</button>
+    <p id="msg" role="status"></p>
+  </section>
+  <section class="band how">
+    <h2>Set it on your iPhone</h2>
+    <ol>
+      <li>Tap <b>Save ringtone</b>, then <b>Save to Files</b>.</li>
+      <li>Open the Files app, touch and hold the ringtone, and tap <b>Share</b>.</li>
+      <li>Tap <b>Use as Ringtone</b>. If you don't see it, tap <b>More</b> first.</li>
+    </ol>
+    <p>This needs iOS 26 or later. On older versions, import the saved file into GarageBand and share the song from there as a ringtone.</p>
+    <p>Your video stays on your phone. Nothing is uploaded.</p>
+  </section>
+</main>
+<script src="vendor/lamejs.iife.js"></script>
+<script type="module" src="app.js"></script>
+</body></html>
