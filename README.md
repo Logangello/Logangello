@@ -1,7 +1,7 @@
 # Ringtone maker
 
 A web app for iPhone that turns a screen recording or video into a ringtone.
-Choose a video, trim up to 29 seconds, and save an MP3. Everything runs on the phone; nothing is uploaded.
+Choose a video, trim it, change the speed or volume, and save up to 29 seconds as an MP3. Everything runs on the phone; nothing is uploaded.
 
 iOS doesn't let any app set the ringtone itself, so the last step is by hand:
 save to Files, touch and hold the file, then Share > Use as Ringtone (iOS 26 or later).

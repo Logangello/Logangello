@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Ringtone maker</title>
-<meta name="claude:search" content="A phone tool that turns a screen recording or video into a ringtone. Pick a video, drag the handles on a coral waveform to choose up to 29 seconds, add fades, listen, and save an MP3. Also known as a video to ringtone converter, audio extractor or ringtone cutter.">
+<meta name="claude:search" content="A phone tool that turns a screen recording or video into a ringtone. Pick a video, drag the handles on a coral waveform to choose up to 29 seconds, change the speed and volume, add fades, listen, and save an MP3. Also known as a video to ringtone converter, audio extractor or ringtone cutter.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Ringtones">
@@ -32,8 +32,13 @@
     <div class="play"><button id="play" class="btn">Play</button><p id="len"></p></div>
   </section>
   <section class="band opts">
+    <div class="slide"><label for="speed">Speed</label><output id="speedOut" for="speed"></output><button id="speedReset">Reset</button>
+      <input type="range" id="speed" min="0.5" max="2" step="0.05" value="1"></div>
+    <div class="slide"><label for="vol">Volume</label><output id="volOut" for="vol"></output><button id="volReset">Reset</button>
+      <input type="range" id="vol" min="10" max="300" step="10" value="100"></div>
     <label class="name">Name <input id="name" maxlength="60" autocomplete="off" value="Sample tune"></label>
     <div class="checks">
+      <label><input type="checkbox" id="pitch" checked> Keep voices natural when speed changes</label>
       <label><input type="checkbox" id="fin"> Fade in</label>
       <label><input type="checkbox" id="fout" checked> Fade out</label>
       <label><input type="checkbox" id="loud" checked> Boost quiet sound</label>
