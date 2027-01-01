@@ -2,7 +2,7 @@ const $ = id => document.getElementById(id);
 const RATE = 44100;
 const MAX = 29;          // iOS refuses ringtones of 30 s or more; MP3 padding needs headroom
 const MIN = 1;
-const VIEW = 60;         // seconds shown in the main waveform
+const VIEW = 60;         // most seconds shown in the main waveform
 const PART = 300, STEP = PART - 30; // long videos are decoded in overlapping parts to save memory
 
 let buf = null;          // decoded audio for the current part
@@ -123,7 +123,8 @@ const speed = () => +$('speed').value;
 // Limits are on the finished ringtone, so in video time they stretch with the speed.
 const maxSel = () => MAX * speed();
 const minSel = () => Math.min(buf.duration, MIN * speed());
-const span = () => Math.min(VIEW, buf.duration);
+// Zooms in at slow speeds, where the longest clip is only a few seconds of video.
+const span = () => Math.min(VIEW, maxSel() * 2, buf.duration);
 const clock = t => { t = Math.floor(t); const s = String(t % 60).padStart(2, '0'), m = Math.floor(t / 60);
   return m < 60 ? `${m}:${s}` : `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}:${s}`; };
 const fine = t => { t = Math.round(t * 10); return `${clock(Math.floor(t / 10))}.${t % 10}`; };
@@ -174,7 +175,7 @@ function bars(cv, a, b, gap) {
 
 function draw() {
   if (!buf) return;
-  const o = $('over'); o.hidden = buf.duration <= VIEW;
+  const o = $('over'); o.hidden = buf.duration <= span();
   if (!o.hidden) {
     const v = bars(o, 0, buf.duration, 3);
     if (v) { v.g.strokeStyle = '#2a0a12'; v.g.lineWidth = 2; v.g.strokeRect(v.x(view) + 1, 1, v.x(view + span()) - v.x(view) - 2, v.h - 2); }
